@@ -8,7 +8,7 @@ wysiwyg-editor.toolbar.outdent: Riduci rientro
 wysiwyg-editor.toolbar.blockquote: Citazione
 wysiwyg-editor.toolbar.horizontal-rule: Linea orizzontale
 wysiwyg-editor.toolbar.link: Inserisci collegamento
-wysiwyg-editor.toolbar.image: "Inserisci/modifica immagine"
+wysiwyg-editor.toolbar.image-dialog: "Inserisci/modifica immagine"
 wysiwyg-editor.toolbar.remove-format: Rimuovi formattazione
 wysiwyg-editor.toolbar.paste-plain-text: Incolla come testo semplice
 wysiwyg-editor.toolbar.paste-plain-text-unavailable: "L'accesso agli appunti non è stato concesso. Usa Ctrl+Maiusc+V (⌘+Maiusc+V su Mac) per incollare come testo semplice."

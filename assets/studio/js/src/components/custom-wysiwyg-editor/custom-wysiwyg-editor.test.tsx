@@ -271,7 +271,9 @@ describe('CustomWysiwygEditor horizontal rule', () => {
 })
 
 describe('CustomWysiwygEditor image', () => {
-  const IMAGE_BUTTON = 'wysiwyg-editor.toolbar.image'
+  // finding controls by role is slow in jsdom, and only async tests are held to jest's 5 s limit
+  const ASYNC_TIMEOUT = 30000
+  const IMAGE_BUTTON = 'wysiwyg-editor.toolbar.image-dialog'
   const DROPPED = '<img src="/thumb.jpg" width="600" alt="x.jpg" pimcore_id="9" pimcore_type="asset">'
 
   const clickImage = (content: HTMLElement, detail = 1): HTMLImageElement => {
@@ -321,8 +323,8 @@ describe('CustomWysiwygEditor image', () => {
     expect(screen.getByRole('spinbutton', { name: 'wysiwyg-editor.image.width' })).toHaveValue(600)
   })
 
-  const pickAsset = (id: number, fullpath: string): void => {
-    act(() => {
+  const pickAsset = async (id: number, fullpath: string): Promise<void> => {
+    await act(async () => {
       elementSelectorMock.finish({ items: [{ elementType: 'asset', data: { id, fullpath, type: 'image' } }] })
     })
   }
@@ -344,12 +346,12 @@ describe('CustomWysiwygEditor image', () => {
     }))
   })
 
-  it('inserts the picked image the way a dropped one is stored', () => {
+  it('inserts the picked image the way a dropped one is stored', async () => {
     const { onChange, content } = renderEditor()
 
     installExecCommand(content)
     fireEvent.click(screen.getByRole('button', { name: IMAGE_BUTTON }))
-    pickAsset(9, '/photos/stage.jpg')
+    await pickAsset(9, '/photos/stage.jpg')
 
     expect(screen.getByRole('textbox', { name: 'wysiwyg-editor.image.alt' })).toHaveValue('stage.jpg')
 
@@ -358,14 +360,14 @@ describe('CustomWysiwygEditor image', () => {
     expect(onChange.mock.lastCall?.[0]).toContain(
       '<img src="/thumbnail/9" width="600" alt="stage.jpg" pimcore_id="9" pimcore_type="asset">'
     )
-  })
+  }, ASYNC_TIMEOUT)
 
-  it('inserts the picked image with the size and alternative text entered', () => {
+  it('inserts the picked image with the size and alternative text entered', async () => {
     const { onChange, content } = renderEditor()
 
     installExecCommand(content)
     fireEvent.click(screen.getByRole('button', { name: IMAGE_BUTTON }))
-    pickAsset(9, '/photos/stage.jpg')
+    await pickAsset(9, '/photos/stage.jpg')
     fireEvent.change(screen.getByRole('textbox', { name: 'wysiwyg-editor.image.alt' }), { target: { value: 'The "stage"' } })
     fireEvent.change(screen.getByRole('spinbutton', { name: 'wysiwyg-editor.image.width' }), { target: { value: '300' } })
     fireEvent.click(screen.getByRole('button', { name: 'wysiwyg-editor.image.insert' }))
@@ -373,7 +375,7 @@ describe('CustomWysiwygEditor image', () => {
     expect(onChange.mock.lastCall?.[0]).toContain(
       '<img src="/thumbnail/9" style="width: 300px;" alt="The &quot;stage&quot;" pimcore_id="9" pimcore_type="asset">'
     )
-  })
+  }, ASYNC_TIMEOUT)
 
   it('inserts nothing when the selector is left without a pick', () => {
     const { onChange } = renderEditor()
@@ -384,7 +386,7 @@ describe('CustomWysiwygEditor image', () => {
     expect(onChange).not.toHaveBeenCalled()
   })
 
-  it('replaces the selected image with another asset, keeping its size', () => {
+  it('replaces the selected image with another asset, keeping its size', async () => {
     const { onChange, content } = renderEditor('<p>before <img src="/thumbnail/3" alt="old.jpg" pimcore_id="3" pimcore_type="asset" pimcore_disable_thumbnail="true" style="width: 250px;"> after</p>')
 
     installExecCommand(content)
@@ -395,13 +397,13 @@ describe('CustomWysiwygEditor image', () => {
     expect(elementSelectorMock.open).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('button', { name: 'wysiwyg-editor.image.apply' })).not.toBeInTheDocument()
 
-    pickAsset(12, '/photos/new.jpg')
+    await pickAsset(12, '/photos/new.jpg')
     fireEvent.click(screen.getByRole('button', { name: 'wysiwyg-editor.image.apply' }))
 
     expect(onChange).toHaveBeenLastCalledWith(
       '<p>before <img src="/thumbnail/12" alt="old.jpg" pimcore_id="12" pimcore_type="asset" style="width: 250px;"> after</p>'
     )
-  })
+  }, ASYNC_TIMEOUT)
 
   it('changes the alternative text of the selected image', () => {
     const { onChange, content } = renderEditor(`<p>${DROPPED}</p>`)
@@ -1602,6 +1604,16 @@ describe('CustomWysiwygEditor commit granularity', () => {
         throw new Error('content not rendered')
       }
 
+      // jsdom 26's CSS parser drops the angle form; report what a browser does for this rule
+      const computedStyle = window.getComputedStyle.bind(window)
+      jest.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+        const computed = computedStyle(element, pseudo)
+
+        return element === paragraph
+          ? new Proxy(computed, { get: (target, key) => key === 'fontStyle' ? 'oblique 10deg' : Reflect.get(target, key) as unknown })
+          : computed
+      })
+
       expect(getComputedStyle(paragraph).fontStyle).toMatch(/^oblique/)
       select(content, 'p', 7, 'p', 11)
 
@@ -1610,6 +1622,7 @@ describe('CustomWysiwygEditor commit granularity', () => {
       expect(content.innerHTML).toBe('<p class="slanted">Before <i>Bold</i> After</p>')
       expect(execCommand).not.toHaveBeenCalledWith('italic')
     } finally {
+      jest.restoreAllMocks()
       style.remove()
     }
   })

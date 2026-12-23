@@ -177,7 +177,7 @@ describe('EditorToolbar', () => {
   })
 
   describe('image', () => {
-    const IMAGE_BUTTON = 'wysiwyg-editor.toolbar.image'
+    const IMAGE_BUTTON = 'wysiwyg-editor.toolbar.image-dialog'
     const ASSET = { id: 9, fullPath: '/photos/x.jpg', filename: 'x.jpg', previewUrl: '/thumbnail/9' }
 
     const formatStateWithImage = (image: FormatState['image']): FormatState => ({

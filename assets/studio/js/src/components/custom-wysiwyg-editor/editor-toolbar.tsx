@@ -10,7 +10,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { Button, Checkbox, Input, Popover, Select, Tooltip } from 'antd'
-import { useTranslation } from '@pimcore/studio-ui-bundle/app'
+import { useEditorServices } from './editor-services'
 import { useStyles } from './custom-wysiwyg-editor.styles'
 import { type FormatState, type InlineMark } from './use-editor-selection'
 import { useStickyToolbar } from './sticky-toolbar'
@@ -19,6 +19,7 @@ import {
   BoldIcon,
   ClearFormatIcon,
   CodeViewIcon,
+  ElementLinkIcon,
   HorizontalRuleIcon,
   ImageIcon,
   ItalicIcon,
@@ -40,15 +41,23 @@ export interface EditorToolbarProps {
   onInsertLink: (url: string, text: string) => void
   linkPopoverOpen: boolean
   onLinkPopoverOpenChange: (open: boolean) => void
-  onOpenCodeView: () => void
+  /** Without it, the toolbar has no code view button. */
+  onOpenCodeView?: () => void
   onPasteAsPlainText: () => void
   imagePopoverOpen: boolean
   onImagePopoverOpenChange: (open: boolean) => void
   /** the asset picked to insert, or to replace the selected image with */
   chosenImageAsset?: ImageAsset
-  /** asks for an image asset to insert, or to replace the selected image with */
-  onChooseImageAsset: () => void
+  /**
+   * Asks for an image asset to insert, or to replace the selected image with. Without it, there is
+   * no image dialog.
+   */
+  onChooseImageAsset?: () => void
   onApplyImage: (changes: ImageChanges) => void
+  /** Without it, there is no button to link to an element. */
+  onPickLink?: () => void
+  /** Places an image straight away, where there is no image dialog; without it, no button does. */
+  onPickImage?: () => void
 }
 
 /** A size to give the selected image; a side left out is not set, so the image keeps its proportions on it. */
@@ -100,9 +109,11 @@ export const EditorToolbar = ({
   onImagePopoverOpenChange,
   chosenImageAsset,
   onChooseImageAsset,
-  onApplyImage
+  onApplyImage,
+  onPickLink,
+  onPickImage
 }: EditorToolbarProps): React.JSX.Element => {
-  const { t } = useTranslation()
+  const { t } = useEditorServices()
   const { styles, cx } = useStyles()
   const [linkUrl, setLinkUrl] = useState('')
   const [linkText, setLinkText] = useState('')
@@ -372,104 +383,107 @@ export const EditorToolbar = ({
           />
         </Tooltip>
       </Popover>
-
-      <Popover
-        content={
-          // stops the toolbar's preventDefault from reaching the fields, as for the link popover
-          <div
-            className={ styles.linkPopover }
-            onMouseDown={ (event) => { event.stopPropagation() } }
-          >
-            <img
-              alt=""
-              className={ styles.imagePreview }
-              onLoad={ handlePreviewLoad }
-              src={ chosenImageAsset?.previewUrl ?? image?.src }
-            />
-            <Button
-              onClick={ onChooseImageAsset }
-              size="small"
+      { onPickLink !== undefined && toolbarButton(<ElementLinkIcon />, t('wysiwyg-editor.toolbar.element-link'), onPickLink) }
+      { onPickImage !== undefined && toolbarButton(<ImageIcon />, t('wysiwyg-editor.toolbar.image'), onPickImage) }
+      { onChooseImageAsset !== undefined && (
+        <Popover
+          content={
+            // stops the toolbar's preventDefault from reaching the fields, as for the link popover
+            <div
+              className={ styles.linkPopover }
+              onMouseDown={ (event) => { event.stopPropagation() } }
             >
-              { t('wysiwyg-editor.image.choose-other') }
-            </Button>
-            <Input
-              aria-label={ t('wysiwyg-editor.image.alt') }
-              onChange={ (event) => { setImageAlt(event.target.value) } }
-              onPressEnter={ handleApplyImage }
-              placeholder={ t('wysiwyg-editor.image.alt') }
-              size="small"
-              value={ imageAlt }
-            />
-            <Input
-              addonAfter="px"
-              aria-label={ t('wysiwyg-editor.image.width') }
-              autoFocus
-              min={ 1 }
-              onChange={ (event) => { handleImageWidthChange(event.target.value) } }
-              onPressEnter={ handleApplyImage }
-              placeholder={ t('wysiwyg-editor.image.width') }
-              size="small"
-              step={ 1 }
-              type="number"
-              value={ imageWidth ?? '' }
-            />
-            <Input
-              addonAfter="px"
-              aria-label={ t('wysiwyg-editor.image.height') }
-              min={ 1 }
-              onChange={ (event) => { handleImageHeightChange(event.target.value) } }
-              onPressEnter={ handleApplyImage }
-              placeholder={ t('wysiwyg-editor.image.height') }
-              size="small"
-              step={ 1 }
-              type="number"
-              value={ imageHeight ?? '' }
-            />
-            <Checkbox
-              checked={ keepsProportions }
-              disabled={ aspectRatio === undefined }
-              onChange={ (event) => { setKeepProportions(event.target.checked) } }
-            >
-              { t('wysiwyg-editor.image.keep-proportions') }
-            </Checkbox>
-            <div className={ styles.linkPopoverActions }>
+              <img
+                alt=""
+                className={ styles.imagePreview }
+                onLoad={ handlePreviewLoad }
+                src={ chosenImageAsset?.previewUrl ?? image?.src }
+              />
               <Button
-                onClick={ handleApplyImage }
+                onClick={ onChooseImageAsset }
                 size="small"
-                type="primary"
               >
-                { t(editsImage ? 'wysiwyg-editor.image.apply' : 'wysiwyg-editor.image.insert') }
+                { t('wysiwyg-editor.image.choose-other') }
               </Button>
+              <Input
+                aria-label={ t('wysiwyg-editor.image.alt') }
+                onChange={ (event) => { setImageAlt(event.target.value) } }
+                onPressEnter={ handleApplyImage }
+                placeholder={ t('wysiwyg-editor.image.alt') }
+                size="small"
+                value={ imageAlt }
+              />
+              <Input
+                addonAfter="px"
+                aria-label={ t('wysiwyg-editor.image.width') }
+                autoFocus
+                min={ 1 }
+                onChange={ (event) => { handleImageWidthChange(event.target.value) } }
+                onPressEnter={ handleApplyImage }
+                placeholder={ t('wysiwyg-editor.image.width') }
+                size="small"
+                step={ 1 }
+                type="number"
+                value={ imageWidth ?? '' }
+              />
+              <Input
+                addonAfter="px"
+                aria-label={ t('wysiwyg-editor.image.height') }
+                min={ 1 }
+                onChange={ (event) => { handleImageHeightChange(event.target.value) } }
+                onPressEnter={ handleApplyImage }
+                placeholder={ t('wysiwyg-editor.image.height') }
+                size="small"
+                step={ 1 }
+                type="number"
+                value={ imageHeight ?? '' }
+              />
+              <Checkbox
+                checked={ keepsProportions }
+                disabled={ aspectRatio === undefined }
+                onChange={ (event) => { setKeepProportions(event.target.checked) } }
+              >
+                { t('wysiwyg-editor.image.keep-proportions') }
+              </Checkbox>
+              <div className={ styles.linkPopoverActions }>
+                <Button
+                  onClick={ handleApplyImage }
+                  size="small"
+                  type="primary"
+                >
+                  { t(editsImage ? 'wysiwyg-editor.image.apply' : 'wysiwyg-editor.image.insert') }
+                </Button>
+              </div>
             </div>
-          </div>
-        }
-        onOpenChange={ (open) => {
-          // with no image selected, the button starts by picking one, the way the classic editors'
-          // image dialogs start from the image's source
-          if (open && !editsImage && chosenImageAsset === undefined) {
-            onChooseImageAsset()
-          } else {
-            onImagePopoverOpenChange(open)
           }
-        } }
-        open={ imagePopoverShown }
-        trigger="click"
-      >
-        <Tooltip title={ t('wysiwyg-editor.toolbar.image') }>
-          <Button
-            aria-label={ t('wysiwyg-editor.toolbar.image') }
-            icon={ <ImageIcon /> }
-            size="small"
-            type="text"
-          />
-        </Tooltip>
-      </Popover>
+          onOpenChange={ (open) => {
+            // with no image selected, the button starts by picking one, the way the classic editors'
+            // image dialogs start from the image's source
+            if (open && !editsImage && chosenImageAsset === undefined) {
+              onChooseImageAsset()
+            } else {
+              onImagePopoverOpenChange(open)
+            }
+          } }
+          open={ imagePopoverShown }
+          trigger="click"
+        >
+          <Tooltip title={ t('wysiwyg-editor.toolbar.image-dialog') }>
+            <Button
+              aria-label={ t('wysiwyg-editor.toolbar.image-dialog') }
+              icon={ <ImageIcon /> }
+              size="small"
+              type="text"
+            />
+          </Tooltip>
+        </Popover>
+      ) }
 
       <div className={ styles.toolbarDivider } />
 
       { formatButton(<ClearFormatIcon />, t('wysiwyg-editor.toolbar.remove-format'), 'removeFormat') }
       { toolbarButton(<PastePlainTextIcon />, t('wysiwyg-editor.toolbar.paste-plain-text'), onPasteAsPlainText) }
-      { toolbarButton(<CodeViewIcon />, t('wysiwyg-editor.toolbar.code-view'), onOpenCodeView) }
+      { onOpenCodeView !== undefined && toolbarButton(<CodeViewIcon />, t('wysiwyg-editor.toolbar.code-view'), onOpenCodeView) }
     </div>
   )
 }

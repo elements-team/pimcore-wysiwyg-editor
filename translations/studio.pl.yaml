@@ -8,7 +8,7 @@ wysiwyg-editor.toolbar.outdent: Zmniejsz wcięcie
 wysiwyg-editor.toolbar.blockquote: Cytat blokowy
 wysiwyg-editor.toolbar.horizontal-rule: Linia pozioma
 wysiwyg-editor.toolbar.link: Wstaw link
-wysiwyg-editor.toolbar.image: "Wstaw/edytuj obraz"
+wysiwyg-editor.toolbar.image-dialog: "Wstaw/edytuj obraz"
 wysiwyg-editor.toolbar.remove-format: Usuń formatowanie
 wysiwyg-editor.toolbar.paste-plain-text: Wklej jako zwykły tekst
 wysiwyg-editor.toolbar.paste-plain-text-unavailable: Nie przyznano dostępu do schowka. Użyj Ctrl+Shift+V (⌘+Shift+V na Macu), aby wkleić jako zwykły tekst.

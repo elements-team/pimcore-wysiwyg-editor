@@ -8,7 +8,7 @@ wysiwyg-editor.toolbar.outdent: Reduser innrykk
 wysiwyg-editor.toolbar.blockquote: Blokksitat
 wysiwyg-editor.toolbar.horizontal-rule: Horisontal linje
 wysiwyg-editor.toolbar.link: Sett inn lenke
-wysiwyg-editor.toolbar.image: "Sett inn/rediger bilde"
+wysiwyg-editor.toolbar.image-dialog: "Sett inn/rediger bilde"
 wysiwyg-editor.toolbar.remove-format: Fjern formatering
 wysiwyg-editor.toolbar.paste-plain-text: Lim inn som ren tekst
 wysiwyg-editor.toolbar.paste-plain-text-unavailable: "Tilgang til utklippstavlen ble ikke gitt. Bruk Ctrl+Shift+V (⌘+Shift+V på Mac) for å lime inn som ren tekst."

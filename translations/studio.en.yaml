@@ -8,7 +8,7 @@ wysiwyg-editor.toolbar.outdent: Outdent
 wysiwyg-editor.toolbar.blockquote: Blockquote
 wysiwyg-editor.toolbar.horizontal-rule: Horizontal rule
 wysiwyg-editor.toolbar.link: Insert link
-wysiwyg-editor.toolbar.image: "Insert/edit image"
+wysiwyg-editor.toolbar.image-dialog: "Insert/edit image"
 wysiwyg-editor.toolbar.remove-format: Remove formatting
 wysiwyg-editor.toolbar.paste-plain-text: Paste as plain text
 wysiwyg-editor.toolbar.paste-plain-text-unavailable: "Clipboard access was not granted. Use Ctrl+Shift+V (⌘+Shift+V on Mac) to paste as plain text."

@@ -8,7 +8,7 @@ wysiwyg-editor.toolbar.outdent: Uitspringen
 wysiwyg-editor.toolbar.blockquote: Blok-citaat
 wysiwyg-editor.toolbar.horizontal-rule: Horizontale lijn
 wysiwyg-editor.toolbar.link: Link invoegen
-wysiwyg-editor.toolbar.image: "Afbeelding invoegen/bewerken"
+wysiwyg-editor.toolbar.image-dialog: "Afbeelding invoegen/bewerken"
 wysiwyg-editor.toolbar.remove-format: Opmaak verwijderen
 wysiwyg-editor.toolbar.paste-plain-text: Plakken als platte tekst
 wysiwyg-editor.toolbar.paste-plain-text-unavailable: Toegang tot het klembord is niet toegestaan. Gebruik Ctrl+Shift+V (⌘+Shift+V op Mac) om als platte tekst te plakken.
